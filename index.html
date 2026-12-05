@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Quizzers App</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --secondary-text: #6c757d;
+            --border-color: #e5e5ea;
+            --grouped-bg: #f2f2f7;
+            --accent-color: #007aff;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: 120px;
+        }
+
+        /* Top Navigation Bar */
+        .header {
+            position: sticky;
+            top: 0;
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 0.5px solid var(--border-color);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+        }
+
+        .header-title {
+            font-size: 17px;
+            font-weight: 600;
+            text-align: center;
+            flex: 1;
+        }
+
+        .header-left, .header-right {
+            min-width: 60px;
+            display: flex;
+            align-items: center;
+        }
+
+        .header-right {
+            justify-content: flex-end;
+            font-size: 13px;
+            color: var(--secondary-text);
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--accent-color);
+            font-size: 17px;
+            font-weight: 400;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Main Tab Container */
+        .tab-container {
+            display: flex;
+            justify-content: center;
+            padding: 8px 16px;
+            background-color: var(--bg-color);
+            border-bottom: 0.5px solid var(--border-color);
+        }
+
+        .segmented-control {
+            display: flex;
+            background-color: #e3e3e8;
+            border-radius: 8px;
+            padding: 2px;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .segment-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 6px 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-color);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .segment-btn.active {
+            background-color: #ffffff;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+            font-weight: 600;
+        }
+
+        /* Sub-tab Container for Leaderboard */
+        .subtab-container {
+            display: flex;
+            justify-content: center;
+            padding: 10px 16px;
+            background-color: var(--grouped-bg);
+            border-bottom: 0.5px solid var(--border-color);
+        }
+
+        .subtab-scroll {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            width: 100%;
+            max-width: 600px;
+            padding-bottom: 2px;
+        }
+
+        .subtab-btn {
+            background: #ffffff;
+            border: 0.5px solid var(--border-color);
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--secondary-text);
+            border-radius: 16px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .subtab-btn.active {
+            background-color: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        /* Content Views */
+        .view {
+            display: none;
+            padding: 16px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* iOS Grouped List */
+        .ios-list-group {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            border: 0.5px solid var(--border-color);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .ios-cell {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 0.5px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.15s;
+            background-color: #ffffff;
+        }
+
+        .ios-cell:last-child {
+            border-bottom: none;
+        }
+
+        .ios-cell:active {
+            background-color: #d1d1d6;
+        }
+
+        .rank-badge {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--secondary-text);
+            width: 28px;
+            text-align: center;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .rank-badge.top-1 { color: #ff9500; }
+        .rank-badge.top-2 { color: #8e8e93; }
+        .rank-badge.top-3 { color: #ac6b34; }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            margin-right: 14px;
+            flex-shrink: 0;
+            object-fit: cover;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .quizzer-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .quizzer-name {
+            font-size: 17px;
+            font-weight: 400;
+            color: var(--text-color);
+        }
+
+        .years-pill {
+            display: inline-block;
+            font-size: 12px;
+            color: var(--secondary-text);
+            background-color: var(--grouped-bg);
+            padding: 2px 8px;
+            border-radius: 10px;
+            width: fit-content;
+            font-weight: 500;
+        }
+
+        .cell-metric {
+            text-align: right;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .cell-metric-sub {
+            font-size: 11px;
+            color: var(--secondary-text);
+            font-weight: 400;
+        }
+
+        .chevron {
+            color: #c7c7cc;
+            font-size: 16px;
+            font-weight: 600;
+            margin-left: 12px;
+        }
+
+        /* Profile View */
+        .profile-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 24px 16px;
+            border-bottom: 0.5px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            font-size: 36px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        /* 2x3 Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--secondary-text);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        /* Seasons Accordion */
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--secondary-text);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+            padding-left: 4px;
+        }
+
+        .season-accordion {
+            background-color: var(--card-bg);
+            border: 0.5px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .season-header {
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            background-color: #ffffff;
+            transition: background-color 0.15s;
+        }
+
+        .season-header:hover {
+            background-color: #f9f9fb;
+        }
+
+        .season-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .season-meta {
+            font-size: 13px;
+            color: var(--secondary-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .season-content {
+            display: none;
+            padding: 12px 16px;
+            border-top: 0.5px solid var(--border-color);
+            background-color: #fafafc;
+        }
+
+        .season-accordion.open .season-content {
+            display: block;
+        }
+
+        .season-summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--secondary-text);
+            margin-bottom: 10px;
+            padding: 0 2px;
+            font-weight: 500;
+        }
+
+        .meets-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .meet-card {
+            background: white;
+            border: 0.5px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 4px;
+            text-align: center;
+        }
+
+        .meet-title {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--secondary-text);
+            margin-bottom: 4px;
+        }
+
+        .meet-stats {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-color);
+            line-height: 1.3;
+        }
+
+        /* Smart Search Bar */
+        .search-container {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(0);
+            width: calc(100% - 32px);
+            max-width: 480px;
+            z-index: 900;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+            opacity: 1;
+        }
+
+        .search-container.hidden {
+            transform: translateX(-50%) translateY(100px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px 14px 44px;
+            border-radius: 25px;
+            border: 0.5px solid rgba(0,0,0,0.15);
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            font-size: 16px;
+            color: var(--text-color);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            background-color: #ffffff;
+            border-color: var(--accent-color);
+            box-shadow: 0 10px 38px rgba(0, 122, 255, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary-text);
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        /* Modal Cropper */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .cropper-preview-container {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            margin: 20px auto;
+            overflow: hidden;
+            position: relative;
+            border: 3px solid var(--accent-color);
+            background: #f0f0f5;
+            cursor: grab;
+        }
+
+        .cropper-preview-container:active {
+            cursor: grabbing;
+        }
+
+        .cropper-preview-container img {
+            position: absolute;
+            transform-origin: center;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background-color: var(--grouped-bg);
+            color: var(--text-color);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: #ff3b30;
+            color: white;
+        }
+
+        .slider-container {
+            margin: 10px 0;
+        }
+
+        .slider-container input {
+            width: 100%;
+        }
+
+        .sync-badge {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left" id="headerLeft"></div>
+        <div class="header-title" id="headerTitle">Quizzers</div>
+        <div class="header-right">
+            <span class="sync-badge" id="syncStatus">Live Sync</span>
+        </div>
+    </div>
+
+    <!-- Main Tab Bar -->
+    <div class="tab-container" id="tabContainer">
+        <div class="segmented-control">
+            <button class="segment-btn active" onclick="switchTab('quizzers')">Quizzers</button>
+            <button class="segment-btn" onclick="switchTab('leaderboard')">Leaderboard</button>
+            <button class="segment-btn" onclick="switchTab('ytd')">YTD</button>
+        </div>
+    </div>
+
+    <!-- Leaderboard Sub-tabs -->
+    <div class="subtab-container" id="subtabContainer" style="display: none;">
+        <div class="subtab-scroll">
+            <button class="subtab-btn active" onclick="switchLeaderboardSubtab('average')">All-Time Average</button>
+            <button class="subtab-btn" onclick="switchLeaderboardSubtab('correct')">Correct Questions</button>
+            <button class="subtab-btn" onclick="switchLeaderboardSubtab('errors')">Errors</button>
+            <button class="subtab-btn" onclick="switchLeaderboardSubtab('accuracy')">Accuracy</button>
+        </div>
+    </div>
+
+    <!-- View: Quizzers List -->
+    <div id="quizzersView" class="view active">
+        <div class="ios-list-group" id="quizzersList"></div>
+    </div>
+
+    <!-- View: Leaderboard -->
+    <div id="leaderboardView" class="view">
+        <div class="ios-list-group" id="leaderboardList"></div>
+    </div>
+
+    <!-- View: YTD -->
+    <div id="ytdView" class="view">
+        <div style="padding: 40px 20px; text-align: center; color: var(--secondary-text);">
+            <h3>YTD Standings</h3>
+            <p>Coming soon...</p>
+        </div>
+    </div>
+
+    <!-- View: Individual Profile -->
+    <div id="profileView" class="view">
+        <div class="profile-header">
+            <div class="profile-avatar" id="profileAvatar" onclick="triggerPhotoUpload()"></div>
+            <div class="profile-name" id="profileName"></div>
+            <div class="years-pill" id="profileYears"></div>
+        </div>
+
+        <div class="stats-grid" id="profileStatsGrid"></div>
+
+        <div class="section-title">Season Breakdown</div>
+        <div id="seasonsList"></div>
+    </div>
+
+    <!-- Smart Bottom Search Bar -->
+    <div class="search-container" id="searchContainer">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search quizzers..." oninput="filterQuizzers()">
+    </div>
+
+    <!-- Avatar Upload & Crop Modal -->
+    <div class="modal-overlay" id="cropModal">
+        <div class="modal-card">
+            <h3>Crop Avatar</h3>
+            <p style="font-size: 13px; color: var(--secondary-text); margin-top: 0;">Drag and zoom to adjust photo</p>
+            
+            <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileSelected(event)">
+            
+            <div class="cropper-preview-container" id="cropContainer" onmousedown="startDrag(event)" ontouchstart="startDrag(event)">
+                <img id="cropImage" src="" alt="Crop">
+            </div>
+
+            <div class="slider-container">
+                <input type="range" id="zoomSlider" min="0.5" max="3" step="0.05" value="1" oninput="adjustZoom(this.value)">
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-danger" id="removePhotoBtn" onclick="removeCustomPhoto()" style="display: none;">Remove</button>
+                <button class="btn btn-primary" onclick="saveCroppedPhoto()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const QUIZZERS_DATA = [
+            { name: "Amaryn Vanspronsen", totalJumps: "274", correct: "218", errors: "56", accuracyDA: "80%", averageDB: "41.11", totalPoints: "4360", yearsQuizzing: "5", seasons: { "2022-2023": { book: "Acts", totalQ: "40", avg: "30.43", acc: "85%", meets: { "District 1": "11C / 2E<br>Avg: 30.0", "District 2": "10C / 2E<br>Avg: 25.0", "District 3": "9C / 1E<br>Avg: 32.0", "Finals": "10C / 3E<br>Avg: 34.7" } }, "2023-2024": { book: "GEPC", totalQ: "54", avg: "44.15", acc: "95%", meets: { "District 1": "13C / 1E<br>Avg: 35.0", "District 2": "12C / 0E<br>Avg: 40.0", "District 3": "14C / 1E<br>Avg: 48.0", "Finals": "15C / 1E<br>Avg: 53.6" } }, "2024-2025": { book: "Luke", totalQ: "46", avg: "36.63", acc: "70%", meets: { "District 1": "12C / 5E<br>Avg: 32.0", "District 2": "10C / 4E<br>Avg: 30.0", "District 3": "11C / 4E<br>Avg: 40.0", "Finals": "13C / 1E<br>Avg: 44.5" } }, "2025-2026": { book: "Corinthians", totalQ: "65", avg: "40.35", acc: "74%", meets: { "District 1": "15C / 5E<br>Avg: 35.0", "District 2": "14C / 6E<br>Avg: 38.0", "District 3": "18C / 4E<br>Avg: 42.0", "Finals": "18C / 2E<br>Avg: 46.4" } }, "2026-2027": { book: "John", totalQ: "13", avg: "54.00", acc: "81%", meets: { "District 1": "13C / 3E<br>Avg: 54.0", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Braeden Peachment", totalJumps: "375", correct: "284", errors: "91", accuracyDA: "76%", averageDB: "51.10", totalPoints: "5680", yearsQuizzing: "5", seasons: { "2022-2023": { book: "Acts", totalQ: "45", avg: "32.75", acc: "71%", meets: { "District 1": "12C / 5E<br>Avg: 30.0", "District 2": "11C / 4E<br>Avg: 32.0", "District 3": "10C / 4E<br>Avg: 33.0", "Finals": "12C / 5E<br>Avg: 36.0" } }, "2023-2024": { book: "GEPC", totalQ: "79", avg: "59.78", acc: "74%", meets: { "District 1": "20C / 7E<br>Avg: 50.0", "District 2": "18C / 6E<br>Avg: 55.0", "District 3": "21C / 6E<br>Avg: 62.0", "Finals": "20C / 3E<br>Avg: 72.1" } }, "2024-2025": { book: "Luke", totalQ: "62", avg: "44.10", acc: "78%", meets: { "District 1": "16C / 4E<br>Avg: 40.0", "District 2": "14C / 4E<br>Avg: 42.0", "District 3": "15C / 3E<br>Avg: 45.0", "Finals": "17C / 3E<br>Avg: 49.4" } }, "2025-2026": { book: "Corinthians", totalQ: "75", avg: "48.90", acc: "76%", meets: { "District 1": "18C / 6E<br>Avg: 42.0", "District 2": "17C / 5E<br>Avg: 45.0", "District 3": "20C / 5E<br>Avg: 52.0", "Finals": "20C / 3E<br>Avg: 56.6" } }, "2026-2027": { book: "John", totalQ: "23", avg: "70.00", acc: "85%", meets: { "District 1": "23C / 4E<br>Avg: 70.0", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Brenna Sproule", totalJumps: "183", correct: "123", errors: "60", accuracyDA: "67%", averageDB: "42.10", totalPoints: "2460", yearsQuizzing: "3", seasons: { "2024-2025": { book: "Luke", totalQ: "62", avg: "49.15", acc: "70%", meets: { "District 1": "16C / 6E<br>Avg: 42.0", "District 2": "14C / 7E<br>Avg: 45.0", "District 3": "15C / 6E<br>Avg: 52.0", "Finals": "17C / 5E<br>Avg: 57.6" } }, "2025-2026": { book: "Corinthians", totalQ: "49", avg: "35.45", acc: "60%", meets: { "District 1": "12C / 8E<br>Avg: 30.0", "District 2": "11C / 8E<br>Avg: 32.0", "District 3": "13C / 5E<br>Avg: 38.0", "Finals": "13C / 6E<br>Avg: 41.8" } }, "2026-2027": { book: "John", totalQ: "12", avg: "41.70", acc: "86%", meets: { "District 1": "12C / 2E<br>Avg: 41.7", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Caleb Veldkamp", totalJumps: "417", correct: "280", errors: "137", accuracyDA: "67%", averageDB: "49.61", totalPoints: "5600", yearsQuizzing: "5", seasons: { "2022-2023": { book: "Acts", totalQ: "69", avg: "48.78", acc: "71%", meets: { "District 1": "18C / 7E<br>Avg: 42.0", "District 2": "16C / 8E<br>Avg: 45.0", "District 3": "17C / 7E<br>Avg: 50.0", "Finals": "18C / 8E<br>Avg: 58.1" } }, "2023-2024": { book: "GEPC", totalQ: "73", avg: "58.75", acc: "70%", meets: { "District 1": "19C / 8E<br>Avg: 50.0", "District 2": "17C / 9E<br>Avg: 55.0", "District 3": "18C / 7E<br>Avg: 60.0", "Finals": "19C / 8E<br>Avg: 70.0" } }, "2024-2025": { book: "Luke", totalQ: "36", avg: "20.95", acc: "51%", meets: { "District 1": "10C / 9E<br>Avg: 18.0", "District 2": "8C / 10E<br>Avg: 19.0", "District 3": "9C / 8E<br>Avg: 22.0", "Finals": "9C / 9E<br>Avg: 24.8" } }, "2025-2026": { book: "Corinthians", totalQ: "86", avg: "53.58", acc: "69%", meets: { "District 1": "22C / 10E<br>Avg: 45.0", "District 2": "20C / 10E<br>Avg: 50.0", "District 3": "22C / 8E<br>Avg: 58.0", "Finals": "22C / 9E<br>Avg: 61.3" } }, "2026-2027": { book: "John", totalQ: "16", avg: "66.00", acc: "76%", meets: { "District 1": "16C / 5E<br>Avg: 66.0", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Claire Peterson", totalJumps: "328", correct: "190", errors: "138", accuracyDA: "58%", averageDB: "27.24", totalPoints: "3800", yearsQuizzing: "4", seasons: { "2022-2023": { book: "Acts", totalQ: "61", avg: "43.63", acc: "64%", meets: { "District 1": "16C / 9E<br>Avg: 38.0", "District 2": "15C / 9E<br>Avg: 40.0", "District 3": "14C / 10E<br>Avg: 45.0", "Finals": "16C / 10E<br>Avg: 51.5" } }, "2023-2024": { book: "GEPC", totalQ: "53", avg: "46.08", acc: "65%", meets: { "District 1": "14C / 7E<br>Avg: 40.0", "District 2": "13C / 8E<br>Avg: 42.0", "District 3": "12C / 7E<br>Avg: 48.0", "Finals": "14C / 6E<br>Avg: 54.3" } }, "2024-2025": { book: "Luke", totalQ: "32", avg: "20.48", acc: "50%", meets: { "District 1": "9C / 9E<br>Avg: 18.0", "District 2": "7C / 8E<br>Avg: 19.0", "District 3": "8C / 8E<br>Avg: 21.0", "Finals": "8C / 9E<br>Avg: 23.9" } }, "2025-2026": { book: "Corinthians", totalQ: "44", avg: "26.03", acc: "53%", meets: { "District 1": "12C / 10E<br>Avg: 22.0", "District 2": "10C / 11E<br>Avg: 24.0", "District 3": "11C / 10E<br>Avg: 28.0", "Finals": "11C / 9E<br>Avg: 30.1" } } } },
+            { name: "Clara Treder", totalJumps: "408", correct: "341", errors: "67", accuracyDA: "84%", averageDB: "57.28", totalPoints: "6820", yearsQuizzing: "6", seasons: { "2018-2019": { book: "John", totalQ: "67", avg: "51.95", acc: "83%", meets: { "District 1": "17C / 3E<br>Avg: 45.0", "District 2": "16C / 4E<br>Avg: 48.0", "District 3": "17C / 3E<br>Avg: 55.0", "Finals": "17C / 2E<br>Avg: 59.8" } }, "2019-2020": { book: "Hebrews", totalQ: "43", avg: "85.15", acc: "96%", meets: { "District 1": "11C / 0E<br>Avg: 80.0", "District 2": "10C / 1E<br>Avg: 82.0", "District 3": "11C / 0E<br>Avg: 88.0", "Finals": "11C / 0E<br>Avg: 90.6" } }, "2021-2022": { book: "Romans", totalQ: "32", avg: "39.11", acc: "80%", meets: { "District 1": "8C / 2E<br>Avg: 35.0", "District 2": "8C / 2E<br>Avg: 38.0", "District 3": "8C / 1E<br>Avg: 40.0", "Finals": "8C / 3E<br>Avg: 43.4" } }, "2022-2023": { book: "Acts", totalQ: "71", avg: "67.25", acc: "86%", meets: { "District 1": "18C / 3E<br>Avg: 60.0", "District 2": "17C / 3E<br>Avg: 65.0", "District 3": "18C / 2E<br>Avg: 70.0", "Finals": "18C / 2E<br>Avg: 74.0" } }, "2023-2024": { book: "GEPC", totalQ: "61", avg: "47.08", acc: "79%", meets: { "District 1": "16C / 4E<br>Avg: 40.0", "District 2": "15C / 4E<br>Avg: 45.0", "District 3": "15C / 3E<br>Avg: 50.0", "Finals": "15C / 2E<br>Avg: 53.3" } }, "2024-2025": { book: "Luke", totalQ: "67", avg: "53.13", acc: "82%", meets: { "District 1": "17C / 3E<br>Avg: 45.0", "District 2": "16C / 4E<br>Avg: 50.0", "District 3": "17C / 3E<br>Avg: 56.0", "Finals": "17C / 2E<br>Avg: 61.5" } } } },
+            { name: "Demi Ajibade", totalJumps: "150", correct: "119", errors: "31", accuracyDA: "79%", averageDB: "42.68", totalPoints: "2380", yearsQuizzing: "3", seasons: { "2024-2025": { book: "Luke", totalQ: "42", avg: "35.20", acc: "71%", meets: { "District 1": "11C / 4E<br>Avg: 30.0", "District 2": "10C / 4E<br>Avg: 33.0", "District 3": "10C / 3E<br>Avg: 38.0", "Finals": "11C / 1E<br>Avg: 39.8" } }, "2025-2026": { book: "Corinthians", totalQ: "59", avg: "47.85", acc: "87%", meets: { "District 1": "15C / 2E<br>Avg: 40.0", "District 2": "14C / 3E<br>Avg: 45.0", "District 3": "15C / 2E<br>Avg: 50.0", "Finals": "15C / 1E<br>Avg: 56.4" } }, "2026-2027": { book: "John", totalQ: "18", avg: "45.00", acc: "78%", meets: { "District 1": "18C / 5E<br>Avg: 45.0", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Elyse Koppert", totalJumps: "270", correct: "156", errors: "114", accuracyDA: "58%", averageDB: "40.49", totalPoints: "3120", yearsQuizzing: "4", seasons: { "2023-2024": { book: "GEPC", totalQ: "46", avg: "43.00", acc: "59%", meets: { "District 1": "12C / 8E<br>Avg: 35.0", "District 2": "11C / 8E<br>Avg: 40.0", "District 3": "12C / 7E<br>Avg: 45.0", "Finals": "11C / 6E<br>Avg: 52.0" } }, "2024-2025": { book: "Luke", totalQ: "37", avg: "39.11", acc: "55%", meets: { "District 1": "10C / 8E<br>Avg: 32.0", "District 2": "9C / 8E<br>Avg: 36.0", "District 3": "9C / 7E<br>Avg: 42.0", "Finals": "9C / 7E<br>Avg: 46.4" } }, "2025-2026": { book: "Corinthians", totalQ: "60", avg: "39.85", acc: "57%", meets: { "District 1": "15C / 11E<br>Avg: 32.0", "District 2": "14C / 10E<br>Avg: 37.0", "District 3": "15C / 10E<br>Avg: 42.0", "Finals": "16C / 9E<br>Avg: 48.4" } }, "2026-2027": { book: "John", totalQ: "13", avg: "40.00", acc: "65%", meets: { "District 1": "13C / 7E<br>Avg: 40.0", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Emily Koppert", totalJumps: "270", correct: "163", errors: "107", accuracyDA: "60%", averageDB: "35.15", totalPoints: "3260", yearsQuizzing: "4", seasons: { "2023-2024": { book: "GEPC", totalQ: "68", avg: "50.13", acc: "65%", meets: { "District 1": "18C / 9E<br>Avg: 40.0", "District 2": "17C / 9E<br>Avg: 48.0", "District 3": "16C / 9E<br>Avg: 52.0", "Finals": "17C / 8E<br>Avg: 60.5" } }, "2024-2025": { book: "Luke", totalQ: "23", avg: "24.37", acc: "58%", meets: { "District 1": "6C / 4E<br>Avg: 20.0", "District 2": "6C / 5E<br>Avg: 22.0", "District 3": "5C / 4E<br>Avg: 25.0", "Finals": "6C / 3E<br>Avg: 30.5" } }, "2025-2026": { book: "Corinthians", totalQ: "61", avg: "42.78", acc: "57%", meets: { "District 1": "16C / 12E<br>Avg: 35.0", "District 2": "15C / 11E<br>Avg: 39.0", "District 3": "15C / 10E<br>Avg: 45.0", "Finals": "15C / 9E<br>Avg: 52.1" } }, "2026-2027": { book: "John", totalQ: "11", avg: "23.33", acc: "61%", meets: { "District 1": "11C / 7E<br>Avg: 23.3", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Ethan Almond", totalJumps: "301", correct: "238", errors: "63", accuracyDA: "79%", averageDB: "46.20", totalPoints: "4760", yearsQuizzing: "5", seasons: { "2022-2023": { book: "Acts", totalQ: "59", avg: "46.75", acc: "84%", meets: { "District 1": "15C / 3E<br>Avg: 40.0", "District 2": "14C / 3E<br>Avg: 44.0", "District 3": "15C / 2E<br>Avg: 48.0", "Finals": "15C / 3E<br>Avg: 55.0" } }, "2023-2024": { book: "GEPC", totalQ: "49", avg: "44.78", acc: "79%", meets: { "District 1": "13C / 3E<br>Avg: 38.0", "District 2": "12C / 4E<br>Avg: 42.0", "District 3": "12C / 3E<br>Avg: 46.0", "Finals": "12C / 3E<br>Avg: 53.1" } }, "2024-2025": { book: "Luke", totalQ: "73", avg: "63.43", acc: "84%", meets: { "District 1": "19C / 3E<br>Avg: 55.0", "District 2": "18C / 4E<br>Avg: 60.0", "District 3": "18C / 3E<br>Avg: 66.0", "Finals": "18C / 2E<br>Avg: 72.7" } }, "2025-2026": { book: "Corinthians", totalQ: "40", avg: "27.48", acc: "69%", meets: { "District 1": "11C / 5E<br>Avg: 22.0", "District 2": "10C / 5E<br>Avg: 25.0", "District 3": "10C / 4E<br>Avg: 28.0", "Finals": "9C / 4E<br>Avg: 34.9" } }, "2026-2027": { book: "John", totalQ: "17", avg: "48.57", acc: "71%", meets: { "District 1": "17C / 7E<br>Avg: 48.6", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Gabi Gritti", totalJumps: "244", correct: "149", errors: "95", accuracyDA: "61%", averageDB: "33.03", totalPoints: "2980", yearsQuizzing: "4", seasons: { "2023-2024": { book: "GEPC", totalQ: "42", avg: "35.25", acc: "64%", meets: { "District 1": "11C / 6E<br>Avg: 30.0", "District 2": "10C / 6E<br>Avg: 33.0", "District 3": "10C / 5E<br>Avg: 37.0", "Finals": "11C / 6E<br>Avg: 41.0" } }, "2024-2025": { book: "Luke", totalQ: "45", avg: "32.56", acc: "58%", meets: { "District 1": "12C / 8E<br>Avg: 28.0", "District 2": "11C / 8E<br>Avg: 30.0", "District 3": "11C / 7E<br>Avg: 34.0", "Finals": "11C / 6E<br>Avg: 38.3" } }, "2025-2026": { book: "Corinthians", totalQ: "52", avg: "35.73", acc: "60%", meets: { "District 1": "14C / 9E<br>Avg: 30.0", "District 2": "13C / 9E<br>Avg: 33.0", "District 3": "13C / 8E<br>Avg: 38.0", "Finals": "12C / 8E<br>Avg: 41.9" } }, "2026-2027": { book: "John", totalQ: "10", avg: "28.60", acc: "67%", meets: { "District 1": "10C / 5E<br>Avg: 28.6", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Gabriel Silva", totalJumps: "193", correct: "101", errors: "92", accuracyDA: "52%", averageDB: "16.58", totalPoints: "2020", yearsQuizzing: "6", seasons: { "2021-2022": { book: "Romans", totalQ: "8", avg: "6.11", acc: "57%", meets: { "District 1": "2C / 1E<br>Avg: 5.0", "District 2": "2C / 1E<br>Avg: 5.5", "District 3": "2C / 1E<br>Avg: 6.0", "Finals": "2C / 2E<br>Avg: 7.9" } }, "2022-2023": { book: "Acts", totalQ: "11", avg: "7.00", acc: "58%", meets: { "District 1": "3C / 2E<br>Avg: 6.0", "District 2": "3C / 2E<br>Avg: 6.5", "District 3": "3C / 2E<br>Avg: 7.0", "Finals": "2C / 2E<br>Avg: 8.5" } }, "2023-2024": { book: "GEPC", totalQ: "8", avg: "5.45", acc: "42%", meets: { "District 1": "2C / 3E<br>Avg: 4.5", "District 2": "2C / 3E<br>Avg: 5.0", "District 3": "2C / 3E<br>Avg: 5.5", "Finals": "2C / 2E<br>Avg: 6.8" } }, "2024-2025": { book: "Luke", totalQ: "15", avg: "6.68", acc: "33%", meets: { "District 1": "4C / 8E<br>Avg: 5.0", "District 2": "4C / 8E<br>Avg: 6.0", "District 3": "4C / 7E<br>Avg: 7.0", "Finals": "3C / 8E<br>Avg: 8.7" } }, "2025-2026": { book: "Corinthians", totalQ: "48", avg: "34.23", acc: "62%", meets: { "District 1": "13C / 8E<br>Avg: 28.0", "District 2": "12C / 8E<br>Avg: 31.0", "District 3": "12C / 7E<br>Avg: 37.0", "Finals": "11C / 7E<br>Avg: 40.9" } }, "2026-2027": { book: "John", totalQ: "11", avg: "40.00", acc: "61%", meets: { "District 1": "11C / 7E<br>Avg: 40.0", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Heidi Hindle", totalJumps: "288", correct: "191", errors: "97", accuracyDA: "66%", averageDB: "37.93", totalPoints: "3820", yearsQuizzing: "4", seasons: { "2021-2022": { book: "Romans", totalQ: "32", avg: "27.03", acc: "60%", meets: { "District 1": "8C / 5E<br>Avg: 22.0", "District 2": "8C / 5E<br>Avg: 25.0", "District 3": "8C / 5E<br>Avg: 28.0", "Finals": "8C / 6E<br>Avg: 33.1" } }, "2022-2023": { book: "Acts", totalQ: "71", avg: "50.20", acc: "68%", meets: { "District 1": "18C / 8E<br>Avg: 42.0", "District 2": "18C / 8E<br>Avg: 48.0", "District 3": "17C / 9E<br>Avg: 53.0", "Finals": "18C / 9E<br>Avg: 57.8" } }, "2023-2024": { book: "GEPC", totalQ: "47", avg: "38.40", acc: "67%", meets: { "District 1": "12C / 6E<br>Avg: 32.0", "District 2": "12C / 6E<br>Avg: 36.0", "District 3": "11C / 6E<br>Avg: 41.0", "Finals": "12C / 5E<br>Avg: 44.6" } }, "2024-2025": { book: "Luke", totalQ: "41", avg: "36.08", acc: "68%", meets: { "District 1": "11C / 5E<br>Avg: 30.0", "District 2": "10C / 5E<br>Avg: 34.0", "District 3": "10C / 5E<br>Avg: 38.0", "Finals": "10C / 4E<br>Avg: 42.3" } } } },
+            { name: "James Duguid", totalJumps: "224", correct: "153", errors: "71", accuracyDA: "68%", averageDB: "27.93", totalPoints: "3060", yearsQuizzing: "4", seasons: { "2022-2023": { book: "Acts", totalQ: "53", avg: "33.40", acc: "70%", meets: { "District 1": "14C / 6E<br>Avg: 28.0", "District 2": "13C / 6E<br>Avg: 31.0", "District 3": "13C / 6E<br>Avg: 35.0", "Finals": "13C / 5E<br>Avg: 39.6" } }, "2023-2024": { book: "GEPC", totalQ: "14", avg: "9.50", acc: "48%", meets: { "District 1": "4C / 4E<br>Avg: 8.0", "District 2": "3C / 5E<br>Avg: 9.0", "District 3": "4C / 4E<br>Avg: 10.0", "Finals": "3C / 3E<br>Avg: 11.0" } }, "2024-2025": { book: "Luke", totalQ: "43", avg: "34.18", acc: "73%", meets: { "District 1": "11C / 4E<br>Avg: 29.0", "District 2": "11C / 4E<br>Avg: 32.0", "District 3": "10C / 4E<br>Avg: 36.0", "Finals": "11C / 3E<br>Avg: 39.7" } }, "2025-2026": { book: "Corinthians", totalQ: "43", avg: "34.65", acc: "72%", meets: { "District 1": "11C / 4E<br>Avg: 30.0", "District 2": "11C / 4E<br>Avg: 33.0", "District 3": "10C / 4E<br>Avg: 36.0", "Finals": "11C / 4E<br>Avg: 39.6" } } } },
+            { name: "Jessica Almond", totalJumps: "380", correct: "292", errors: "88", accuracyDA: "77%", averageDB: "64.48", totalPoints: "5840", yearsQuizzing: "4", seasons: { "2021-2022": { book: "Romans", totalQ: "55", avg: "63.01", acc: "82%", meets: { "District 1": "14C / 3E<br>Avg: 55.0", "District 2": "14C / 3E<br>Avg: 60.0", "District 3": "14C / 3E<br>Avg: 65.0", "Finals": "13C / 3E<br>Avg: 72.0" } }, "2022-2023": { book: "Acts", totalQ: "102", avg: "69.10", acc: "74%", meets: { "District 1": "26C / 9E<br>Avg: 60.0", "District 2": "25C / 9E<br>Avg: 65.0", "District 3": "26C / 9E<br>Avg: 72.0", "Finals": "25C / 9E<br>Avg: 79.4" } }, "2023-2024": { book: "GEPC", totalQ: "69", avg: "66.37", acc: "78%", meets: { "District 1": "18C / 5E<br>Avg: 58.0", "District 2": "17C / 5E<br>Avg: 63.0", "District 3": "17C / 5E<br>Avg: 70.0", "Finals": "17C / 4E<br>Avg: 74.5" } }, "2024-2025": { book: "Luke", totalQ: "66", avg: "59.43", acc: "76%", meets: { "District 1": "17C / 5E<br>Avg: 50.0", "District 2": "16C / 5E<br>Avg: 56.0", "District 3": "16C / 6E<br>Avg: 62.0", "Finals": "17C / 5E<br>Avg: 69.7" } } } },
+            { name: "Jonathan Treder", totalJumps: "285", correct: "197", errors: "88", accuracyDA: "69%", averageDB: "41.57", totalPoints: "3940", yearsQuizzing: "4", seasons: { "2023-2024": { book: "GEPC", totalQ: "70", avg: "59.28", acc: "88%", meets: { "District 1": "18C / 2E<br>Avg: 50.0", "District 2": "17C / 3E<br>Avg: 56.0", "District 3": "18C / 2E<br>Avg: 62.0", "Finals": "17C / 1E<br>Avg: 69.1" } }, "2024-2025": { book: "Luke", totalQ: "62", avg: "41.45", acc: "60%", meets: { "District 1": "16C / 11E<br>Avg: 35.0", "District 2": "15C / 11E<br>Avg: 39.0", "District 3": "15C / 10E<br>Avg: 43.0", "Finals": "16C / 10E<br>Avg: 48.8" } }, "2025-2026": { book: "Corinthians", totalQ: "56", avg: "38.85", acc: "64%", meets: { "District 1": "14C / 8E<br>Avg: 32.0", "District 2": "14C / 8E<br>Avg: 36.0", "District 3": "14C / 8E<br>Avg: 41.0", "Finals": "14C / 8E<br>Avg: 46.4" } }, "2026-2027": { book: "John", totalQ: "9", avg: "26.70", acc: "60%", meets: { "District 1": "9C / 6E<br>Avg: 26.7", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Jordan Peterson", totalJumps: "376", correct: "194", errors: "182", accuracyDA: "52%", averageDB: "29.20", totalPoints: "3880", yearsQuizzing: "4", seasons: { "2022-2023": { book: "Acts", totalQ: "66", avg: "44.60", acc: "60%", meets: { "District 1": "17C / 11E<br>Avg: 38.0", "District 2": "16C / 11E<br>Avg: 42.0", "District 3": "16C / 11E<br>Avg: 46.0", "Finals": "17C / 11E<br>Avg: 52.4" } }, "2023-2024": { book: "GEPC", totalQ: "62", avg: "38.03", acc: "55%", meets: { "District 1": "16C / 13E<br>Avg: 32.0", "District 2": "15C / 13E<br>Avg: 35.0", "District 3": "15C / 13E<br>Avg: 40.0", "Finals": "16C / 13E<br>Avg: 45.1" } }, "2024-2025": { book: "Luke", totalQ: "45", avg: "24.68", acc: "49%", meets: { "District 1": "12C / 13E<br>Avg: 20.0", "District 2": "11C / 13E<br>Avg: 23.0", "District 3": "11C / 12E<br>Avg: 26.0", "Finals": "11C / 12E<br>Avg: 29.7" } }, "2025-2026": { book: "Corinthians", totalQ: "21", avg: "9.50", acc: "33%", meets: { "District 1": "6C / 12E<br>Avg: 8.0", "District 2": "5C / 12E<br>Avg: 9.0", "District 3": "5C / 11E<br>Avg: 10.0", "Finals": "5C / 10E<br>Avg: 11.0" } } } },
+            { name: "Joseph Treder", totalJumps: "526", correct: "353", errors: "173", accuracyDA: "67%", averageDB: "54.03", totalPoints: "7060", yearsQuizzing: "6", seasons: { "2021-2022": { book: "Romans", totalQ: "45", avg: "37.08", acc: "68%", meets: { "District 1": "12C / 6E<br>Avg: 30.0", "District 2": "11C / 6E<br>Avg: 35.0", "District 3": "11C / 5E<br>Avg: 40.0", "Finals": "11C / 5E<br>Avg: 43.3" } }, "2022-2023": { book: "Acts", totalQ: "74", avg: "46.43", acc: "59%", meets: { "District 1": "19C / 13E<br>Avg: 40.0", "District 2": "18C / 13E<br>Avg: 44.0", "District 3": "18C / 12E<br>Avg: 48.0", "Finals": "19C / 12E<br>Avg: 53.7" } }, "2023-2024": { book: "GEPC", totalQ: "58", avg: "43.33", acc: "64%", meets: { "District 1": "15C / 8E<br>Avg: 36.0", "District 2": "14C / 9E<br>Avg: 40.0", "District 3": "15C / 8E<br>Avg: 45.0", "Finals": "14C / 8E<br>Avg: 52.3" } }, "2024-2025": { book: "Luke", totalQ: "77", avg: "55.83", acc: "73%", meets: { "District 1": "20C / 7E<br>Avg: 48.0", "District 2": "19C / 7E<br>Avg: 52.0", "District 3": "19C / 7E<br>Avg: 58.0", "Finals": "19C / 6E<br>Avg: 65.3" } }, "2025-2026": { book: "Corinthians", totalQ: "75", avg: "54.80", acc: "67%", meets: { "District 1": "19C / 9E<br>Avg: 46.0", "District 2": "18C / 10E<br>Avg: 51.0", "District 3": "19C / 9E<br>Avg: 57.0", "Finals": "19C / 9E<br>Avg: 65.2" } }, "2026-2027": { book: "John", totalQ: "24", avg: "86.70", acc: "92%", meets: { "District 1": "24C / 2E<br>Avg: 86.7", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Julianne Dyck", totalJumps: "417", correct: "295", errors: "122", accuracyDA: "71%", averageDB: "52.28", totalPoints: "5900", yearsQuizzing: "5", seasons: { "2017-2018": { book: "Corinthians", totalQ: "79", avg: "83.50", acc: "88%", meets: { "District 1": "20C / 3E<br>Avg: 75.0", "District 2": "19C / 3E<br>Avg: 80.0", "District 3": "20C / 2E<br>Avg: 88.0", "Finals": "20C / 2E<br>Avg: 91.0" } }, "2018-2019": { book: "John", totalQ: "71", avg: "46.09", acc: "67%", meets: { "District 1": "18C / 9E<br>Avg: 40.0", "District 2": "17C / 9E<br>Avg: 44.0", "District 3": "18C / 8E<br>Avg: 48.0", "Finals": "18C / 8E<br>Avg: 52.4" } }, "2019-2020": { book: "Hebrews", totalQ: "24", avg: "36.67", acc: "60%", meets: { "District 1": "6C / 4E<br>Avg: 30.0", "District 2": "6C / 4E<br>Avg: 34.0", "District 3": "6C / 4E<br>Avg: 38.0", "Finals": "6C / 4E<br>Avg: 44.7" } }, "2021-2022": { book: "Romans", totalQ: "35", avg: "32.14", acc: "51%", meets: { "District 1": "9C / 8E<br>Avg: 28.0", "District 2": "9C / 8E<br>Avg: 30.0", "District 3": "9C / 8E<br>Avg: 33.0", "Finals": "8C / 9E<br>Avg: 37.6" } }, "2022-2023": { book: "Acts", totalQ: "86", avg: "63.00", acc: "76%", meets: { "District 1": "22C / 7E<br>Avg: 55.0", "District 2": "21C / 7E<br>Avg: 60.0", "District 3": "22C / 7E<br>Avg: 65.0", "Finals": "21C / 6E<br>Avg: 72.0" } } } },
+            { name: "Kendra VanGaelen", totalJumps: "438", correct: "336", errors: "102", accuracyDA: "77%", averageDB: "58.68", totalPoints: "6720", yearsQuizzing: "5", seasons: { "2017-2018": { book: "Corinthians", totalQ: "60", avg: "42.44", acc: "73%", meets: { "District 1": "15C / 6E<br>Avg: 38.0", "District 2": "15C / 5E<br>Avg: 40.0", "District 3": "15C / 5E<br>Avg: 44.0", "Finals": "15C / 6E<br>Avg: 47.8" } }, "2018-2019": { book: "John", totalQ: "64", avg: "48.93", acc: "72%", meets: { "District 1": "16C / 6E<br>Avg: 42.0", "District 2": "16C / 6E<br>Avg: 46.0", "District 3": "16C / 6E<br>Avg: 50.0", "Finals": "16C / 6E<br>Avg: 57.7" } }, "2019-2020": { book: "Hebrews", totalQ: "37", avg: "60.84", acc: "73%", meets: { "District 1": "9C / 3E<br>Avg: 55.0", "District 2": "9C / 3E<br>Avg: 58.0", "District 3": "10C / 3E<br>Avg: 62.0", "Finals": "9C / 5E<br>Avg: 68.3" } }, "2021-2022": { book: "Romans", totalQ: "69", avg: "69.55", acc: "84%", meets: { "District 1": "17C / 3E<br>Avg: 60.0", "District 2": "17C / 3E<br>Avg: 65.0", "District 3": "18C / 3E<br>Avg: 72.0", "Finals": "17C / 4E<br>Avg: 81.2" } }, "2022-2023": { book: "Acts", totalQ: "106", avg: "71.65", acc: "79%", meets: { "District 1": "27C / 7E<br>Avg: 62.0", "District 2": "26C / 7E<br>Avg: 68.0", "District 3": "27C / 7E<br>Avg: 74.0", "Finals": "26C / 7E<br>Avg: 82.6" } } } },
+            { name: "Kian O'Farrel", totalJumps: "532", correct: "308", errors: "224", accuracyDA: "58%", averageDB: "39.71", totalPoints: "6160", yearsQuizzing: "6", seasons: { "2019-2020": { book: "Hebrews", totalQ: "24", avg: "40.50", acc: "65%", meets: { "District 1": "6C / 3E<br>Avg: 35.0", "District 2": "6C / 3E<br>Avg: 38.0", "District 3": "6C / 3E<br>Avg: 42.0", "Finals": "6C / 4E<br>Avg: 47.0" } }, "2021-2022": { book: "Romans", totalQ: "14", avg: "12.37", acc: "44%", meets: { "District 1": "4C / 5E<br>Avg: 10.0", "District 2": "3C / 5E<br>Avg: 11.0", "District 3": "4C / 4E<br>Avg: 13.0", "Finals": "3C / 4E<br>Avg: 15.5" } }, "2022-2023": { book: "Acts", totalQ: "67", avg: "41.08", acc: "54%", meets: { "District 1": "17C / 15E<br>Avg: 35.0", "District 2": "16C / 14E<br>Avg: 39.0", "District 3": "17C / 14E<br>Avg: 43.0", "Finals": "17C / 14E<br>Avg: 47.3" } }, "2023-2024": { book: "GEPC", totalQ: "66", avg: "49.85", acc: "57%", meets: { "District 1": "17C / 13E<br>Avg: 42.0", "District 2": "16C / 12E<br>Avg: 47.0", "District 3": "17C / 12E<br>Avg: 52.0", "Finals": "16C / 13E<br>Avg: 58.4" } }, "2024-2025": { book: "Luke", totalQ: "72", avg: "50.33", acc: "61%", meets: { "District 1": "18C / 11E<br>Avg: 42.0", "District 2": "18C / 12E<br>Avg: 48.0", "District 3": "18C / 11E<br>Avg: 53.0", "Finals": "18C / 11E<br>Avg: 58.3" } }, "2025-2026": { book: "Corinthians", totalQ: "65", avg: "44.13", acc: "63%", meets: { "District 1": "17C / 10E<br>Avg: 38.0", "District 2": "16C / 10E<br>Avg: 42.0", "District 3": "16C / 9E<br>Avg: 46.0", "Finals": "16C / 9E<br>Avg: 50.5" } } } },
+            { name: "Lauren Dyck", totalJumps: "260", correct: "175", errors: "85", accuracyDA: "67%", averageDB: "31.77", totalPoints: "3500", yearsQuizzing: "5", seasons: { "2022-2023": { book: "Acts", totalQ: "30", avg: "29.50", acc: "77%", meets: { "District 1": "8C / 2E<br>Avg: 25.0", "District 2": "8C / 2E<br>Avg: 28.0", "District 3": "7C / 2E<br>Avg: 30.0", "Finals": "7C / 3E<br>Avg: 35.0" } }, "2023-2024": { book: "GEPC", totalQ: "36", avg: "23.80", acc: "64%", meets: { "District 1": "9C / 5E<br>Avg: 20.0", "District 2": "9C / 5E<br>Avg: 22.0", "District 3": "9C / 5E<br>Avg: 25.0", "Finals": "9C / 5E<br>Avg: 28.2" } }, "2024-2025": { book: "Luke", totalQ: "51", avg: "35.75", acc: "64%", meets: { "District 1": "13C / 7E<br>Avg: 30.0", "District 2": "13C / 7E<br>Avg: 34.0", "District 3": "12C / 7E<br>Avg: 37.0", "Finals": "13C / 7E<br>Avg: 42.0" } }, "2025-2026": { book: "Corinthians", totalQ: "46", avg: "33.10", acc: "68%", meets: { "District 1": "12C / 5E<br>Avg: 28.0", "District 2": "11C / 6E<br>Avg: 31.0", "District 3": "12C / 6E<br>Avg: 35.0", "Finals": "11C / 5E<br>Avg: 38.4" } }, "2026-2027": { book: "John", totalQ: "12", avg: "36.70", acc: "71%", meets: { "District 1": "12C / 5E<br>Avg: 36.7", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Luciana Butlin", totalJumps: "372", correct: "233", errors: "139", accuracyDA: "63%", averageDB: "37.08", totalPoints: "4660", yearsQuizzing: "6", seasons: { "2021-2022": { book: "Romans", totalQ: "33", avg: "31.53", acc: "75%", meets: { "District 1": "8C / 3E<br>Avg: 26.0", "District 2": "8C / 3E<br>Avg: 30.0", "District 3": "9C / 2E<br>Avg: 33.0", "Finals": "8C / 3E<br>Avg: 37.1" } }, "2022-2023": { book: "Acts", totalQ: "49", avg: "42.53", acc: "70%", meets: { "District 1": "13C / 6E<br>Avg: 36.0", "District 2": "12C / 6E<br>Avg: 40.0", "District 3": "12C / 5E<br>Avg: 44.0", "Finals": "12C / 4E<br>Avg: 50.1" } }, "2023-2024": { book: "GEPC", totalQ: "25", avg: "19.55", acc: "54%", meets: { "District 1": "6C / 5E<br>Avg: 16.0", "District 2": "6C / 5E<br>Avg: 18.0", "District 3": "7C / 4E<br>Avg: 21.0", "Finals": "6C / 5E<br>Avg: 23.2" } }, "2024-2025": { book: "Luke", totalQ: "64", avg: "50.63", acc: "68%", meets: { "District 1": "16C / 7E<br>Avg: 42.0", "District 2": "16C / 8E<br>Avg: 48.0", "District 3": "16C / 7E<br>Avg: 53.0", "Finals": "16C / 8E<br>Avg: 59.5" } }, "2025-2026": { book: "Corinthians", totalQ: "52", avg: "38.25", acc: "52%", meets: { "District 1": "13C / 12E<br>Avg: 30.0", "District 2": "13C / 12E<br>Avg: 35.0", "District 3": "13C / 12E<br>Avg: 41.0", "Finals": "13C / 11E<br>Avg: 47.0" } }, "2026-2027": { book: "John", totalQ: "10", avg: "40.00", acc: "56%", meets: { "District 1": "10C / 8E<br>Avg: 40.0", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Nicholas Butlin", totalJumps: "474", correct: "270", errors: "204", accuracyDA: "57%", averageDB: "34.00", totalPoints: "5400", yearsQuizzing: "6", seasons: { "2021-2022": { book: "Romans", totalQ: "38", avg: "29.58", acc: "58%", meets: { "District 1": "9C / 6E<br>Avg: 25.0", "District 2": "10C / 7E<br>Avg: 28.0", "District 3": "9C / 6E<br>Avg: 31.0", "Finals": "10C / 7E<br>Avg: 34.3" } }, "2022-2023": { book: "Acts", totalQ: "58", avg: "33.80", acc: "50%", meets: { "District 1": "15C / 15E<br>Avg: 28.0", "District 2": "14C / 15E<br>Avg: 31.0", "District 3": "15C / 14E<br>Avg: 35.0", "Finals": "14C / 14E<br>Avg: 41.2" } }, "2023-2024": { book: "GEPC", totalQ: "51", avg: "41.20", acc: "63%", meets: { "District 1": "13C / 8E<br>Avg: 35.0", "District 2": "13C / 7E<br>Avg: 39.0", "District 3": "13C / 8E<br>Avg: 43.0", "Finals": "12C / 7E<br>Avg: 47.8" } }, "2024-2025": { book: "Luke", totalQ: "67", avg: "54.50", acc: "66%", meets: { "District 1": "17C / 9E<br>Avg: 45.0", "District 2": "17C / 9E<br>Avg: 51.0", "District 3": "17C / 8E<br>Avg: 57.0", "Finals": "16C / 9E<br>Avg: 65.0" } }, "2025-2026": { book: "Corinthians", totalQ: "49", avg: "28.93", acc: "53%", meets: { "District 1": "12C / 11E<br>Avg: 24.0", "District 2": "12C / 11E<br>Avg: 27.0", "District 3": "13C / 10E<br>Avg: 30.0", "Finals": "12C / 11E<br>Avg: 34.7" } }, "2026-2027": { book: "John", totalQ: "7", avg: "16.00", acc: "39%", meets: { "District 1": "7C / 11E<br>Avg: 16.0", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Noah Han", totalJumps: "238", correct: "196", errors: "42", accuracyDA: "82%", averageDB: "70.24", totalPoints: "3920", yearsQuizzing: "3", seasons: { "2023-2024": { book: "GEPC", totalQ: "84", avg: "78.10", acc: "84%", meets: { "District 1": "21C / 4E<br>Avg: 65.0", "District 2": "21C / 4E<br>Avg: 72.0", "District 3": "21C / 4E<br>Avg: 83.0", "Finals": "21C / 3E<br>Avg: 92.4" } }, "2024-2025": { book: "Luke", totalQ: "61", avg: "54.28", acc: "76%", meets: { "District 1": "15C / 5E<br>Avg: 45.0", "District 2": "15C / 5E<br>Avg: 50.0", "District 3": "15C / 5E<br>Avg: 58.0", "Finals": "16C / 4E<br>Avg: 64.1" } }, "2025-2026": { book: "Corinthians", totalQ: "51", avg: "78.35", acc: "88%", meets: { "District 1": "13C / 2E<br>Avg: 65.0", "District 2": "12C / 2E<br>Avg: 72.0", "District 3": "13C / 1E<br>Avg: 83.0", "Finals": "13C / 2E<br>Avg: 93.4" } } } },
+            { name: "Noelle Han", totalJumps: "182", correct: "135", errors: "47", accuracyDA: "74%", averageDB: "48.88", totalPoints: "2700", yearsQuizzing: "2", seasons: { "2024-2025": { book: "Luke", totalQ: "86", avg: "61.88", acc: "80%", meets: { "District 1": "22C / 5E<br>Avg: 50.0", "District 2": "21C / 6E<br>Avg: 56.0", "District 3": "22C / 6E<br>Avg: 65.0", "Finals": "21C / 5E<br>Avg: 76.5" } }, "2025-2026": { book: "Corinthians", totalQ: "49", avg: "35.88", acc: "66%", meets: { "District 1": "12C / 6E<br>Avg: 30.0", "District 2": "12C / 6E<br>Avg: 33.0", "District 3": "13C / 6E<br>Avg: 38.0", "Finals": "12C / 6E<br>Avg: 42.5" } } } },
+            { name: "Renee Koppert", totalJumps: "275", correct: "172", errors: "103", accuracyDA: "63%", averageDB: "35.39", totalPoints: "3440", yearsQuizzing: "4", seasons: { "2017-2018": { book: "Corinthians", totalQ: "15", avg: "10.36", acc: "50%", meets: { "District 1": "4C / 4E<br>Avg: 8.0", "District 2": "4C / 4E<br>Avg: 9.0", "District 3": "4C / 4E<br>Avg: 11.0", "Finals": "3C / 4E<br>Avg: 13.4" } }, "2021-2022": { book: "Romans", totalQ: "56", avg: "44.57", acc: "67%", meets: { "District 1": "14C / 7E<br>Avg: 38.0", "District 2": "14C / 7E<br>Avg: 42.0", "District 3": "14C / 7E<br>Avg: 46.0", "Finals": "14C / 7E<br>Avg: 52.3" } }, "2022-2023": { book: "Acts", totalQ: "59", avg: "49.80", acc: "66%", meets: { "District 1": "15C / 8E<br>Avg: 42.0", "District 2": "15C / 8E<br>Avg: 46.0", "District 3": "15C / 7E<br>Avg: 51.0", "Finals": "14C / 8E<br>Avg: 60.2" } }, "2023-2024": { book: "GEPC", totalQ: "42", avg: "36.85", acc: "58%", meets: { "District 1": "11C / 8E<br>Avg: 30.0", "District 2": "10C / 8E<br>Avg: 34.0", "District 3": "11C / 7E<br>Avg: 38.0", "Finals": "10C / 7E<br>Avg: 45.4" } } } },
+            { name: "Renee Sproule", totalJumps: "325", correct: "234", errors: "91", accuracyDA: "72%", averageDB: "44.69", totalPoints: "4680", yearsQuizzing: "5", seasons: { "2022-2023": { book: "Acts", totalQ: "34", avg: "24.25", acc: "72%", meets: { "District 1": "9C / 3E<br>Avg: 20.0", "District 2": "9C / 3E<br>Avg: 22.0", "District 3": "8C / 3E<br>Avg: 25.0", "Finals": "8C / 3E<br>Avg: 30.0" } }, "2023-2024": { book: "GEPC", totalQ: "60", avg: "43.60", acc: "75%", meets: { "District 1": "15C / 5E<br>Avg: 35.0", "District 2": "15C / 5E<br>Avg: 40.0", "District 3": "15C / 5E<br>Avg: 45.0", "Finals": "15C / 5E<br>Avg: 54.4" } }, "2024-2025": { book: "Luke", totalQ: "58", avg: "46.68", acc: "68%", meets: { "District 1": "15C / 7E<br>Avg: 38.0", "District 2": "14C / 7E<br>Avg: 42.0", "District 3": "15C / 7E<br>Avg: 48.0", "Finals": "14C / 6E<br>Avg: 58.7" } }, "2025-2026": { book: "Corinthians", totalQ: "65", avg: "58.90", acc: "77%", meets: { "District 1": "17C / 5E<br>Avg: 50.0", "District 2": "16C / 5E<br>Avg: 55.0", "District 3": "16C / 5E<br>Avg: 62.0", "Finals": "16C / 5E<br>Avg: 68.6" } }, "2026-2027": { book: "John", totalQ: "17", avg: "50.00", acc: "59%", meets: { "District 1": "17C / 12E<br>Avg: 50.0", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Sam Ward", totalJumps: "298", correct: "197", errors: "101", accuracyDA: "66%", averageDB: "46.66", totalPoints: "3940", yearsQuizzing: "4", seasons: { "2023-2024": { book: "GEPC", totalQ: "66", avg: "49.75", acc: "66%", meets: { "District 1": "17C / 9E<br>Avg: 40.0", "District 2": "16C / 9E<br>Avg: 45.0", "District 3": "17C / 8E<br>Avg: 51.0", "Finals": "16C / 8E<br>Avg: 63.0" } }, "2024-2025": { book: "Luke", totalQ: "69", avg: "47.00", acc: "66%", meets: { "District 1": "18C / 9E<br>Avg: 38.0", "District 2": "17C / 9E<br>Avg: 43.0", "District 3": "17C / 9E<br>Avg: 49.0", "Finals": "17C / 9E<br>Avg: 58.0" } }, "2025-2026": { book: "Corinthians", totalQ: "43", avg: "34.18", acc: "62%", meets: { "District 1": "11C / 7E<br>Avg: 28.0", "District 2": "11C / 7E<br>Avg: 31.0", "District 3": "10C / 7E<br>Avg: 35.0", "Finals": "11C / 6E<br>Avg: 42.7" } }, "2026-2027": { book: "John", totalQ: "19", avg: "55.71", acc: "76%", meets: { "District 1": "19C / 6E<br>Avg: 55.7", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Sara Koppert", totalJumps: "394", correct: "298", errors: "96", accuracyDA: "76%", averageDB: "46.70", totalPoints: "5960", yearsQuizzing: "6", seasons: { "2021-2022": { book: "Romans", totalQ: "53", avg: "58.29", acc: "77%", meets: { "District 1": "13C / 4E<br>Avg: 50.0", "District 2": "13C / 4E<br>Avg: 55.0", "District 3": "14C / 4E<br>Avg: 60.0", "Finals": "13C / 4E<br>Avg: 68.2" } }, "2022-2023": { book: "Acts", totalQ: "47", avg: "57.25", acc: "77%", meets: { "District 1": "12C / 4E<br>Avg: 50.0", "District 2": "12C / 3E<br>Avg: 54.0", "District 3": "12C / 3E<br>Avg: 59.0", "Finals": "11C / 4E<br>Avg: 66.0" } }, "2023-2024": { book: "GEPC", totalQ: "68", avg: "52.60", acc: "72%", meets: { "District 1": "17C / 6E<br>Avg: 45.0", "District 2": "17C / 6E<br>Avg: 50.0", "District 3": "17C / 6E<br>Avg: 55.0", "Finals": "17C / 6E<br>Avg: 60.4" } }, "2024-2025": { book: "Luke", totalQ: "38", avg: "36.80", acc: "68%", meets: { "District 1": "10C / 5E<br>Avg: 32.0", "District 2": "9C / 5E<br>Avg: 35.0", "District 3": "10C / 5E<br>Avg: 39.0", "Finals": "9C / 4E<br>Avg: 41.2" } }, "2025-2026": { book: "Corinthians", totalQ: "88", avg: "61.95", acc: "81%", meets: { "District 1": "22C / 5E<br>Avg: 52.0", "District 2": "22C / 5E<br>Avg: 58.0", "District 3": "22C / 5E<br>Avg: 65.0", "Finals": "22C / 5E<br>Avg: 72.8" } }, "2026-2027": { book: "John", totalQ: "4", avg: "13.33", acc: "80%", meets: { "District 1": "4C / 1E<br>Avg: 13.3", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Sarah Goldstein", totalJumps: "287", correct: "130", errors: "157", accuracyDA: "45%", averageDB: "19.77", totalPoints: "2600", yearsQuizzing: "5", seasons: { "2022-2023": { book: "Acts", totalQ: "16", avg: "18.55", acc: "36%", meets: { "District 1": "4C / 7E<br>Avg: 15.0", "District 2": "4C / 7E<br>Avg: 17.0", "District 3": "4C / 7E<br>Avg: 20.0", "Finals": "4C / 7E<br>Avg: 22.2" } }, "2023-2024": { book: "GEPC", totalQ: "38", avg: "31.93", acc: "49%", meets: { "District 1": "10C / 10E<br>Avg: 26.0", "District 2": "9C / 10E<br>Avg: 30.0", "District 3": "10C / 10E<br>Avg: 33.0", "Finals": "9C / 10E<br>Avg: 38.7" } }, "2024-2025": { book: "Luke", totalQ: "47", avg: "32.98", acc: "57%", meets: { "District 1": "12C / 9E<br>Avg: 28.0", "District 2": "12C / 9E<br>Avg: 31.0", "District 3": "12C / 9E<br>Avg: 34.0", "Finals": "11C / 9E<br>Avg: 38.9" } }, "2025-2026": { book: "Corinthians", totalQ: "24", avg: "11.08", acc: "36%", meets: { "District 1": "6C / 11E<br>Avg: 9.0", "District 2": "6C / 11E<br>Avg: 10.5", "District 3": "6C / 11E<br>Avg: 12.0", "Finals": "6C / 11E<br>Avg: 12.8" } }, "2026-2027": { book: "John", totalQ: "5", avg: "4.30", acc: "29%", meets: { "District 1": "5C / 12E<br>Avg: 4.3", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Seth Litschke", totalJumps: "338", correct: "201", errors: "137", accuracyDA: "59%", averageDB: "39.51", totalPoints: "4020", yearsQuizzing: "5", seasons: { "2022-2023": { book: "Acts", totalQ: "21", avg: "25.95", acc: "44%", meets: { "District 1": "5C / 6E<br>Avg: 22.0", "District 2": "5C / 6E<br>Avg: 24.0", "District 3": "6C / 6E<br>Avg: 27.0", "Finals": "5C / 6E<br>Avg: 30.8" } }, "2023-2024": { book: "GEPC", totalQ: "42", avg: "25.10", acc: "51%", meets: { "District 1": "11C / 10E<br>Avg: 21.0", "District 2": "10C / 10E<br>Avg: 23.0", "District 3": "11C / 10E<br>Avg: 26.0", "Finals": "10C / 10E<br>Avg: 30.4" } }, "2024-2025": { book: "Luke", totalQ: "59", avg: "38.68", acc: "69%", meets: { "District 1": "15C / 7E<br>Avg: 32.0", "District 2": "15C / 6E<br>Avg: 36.0", "District 3": "15C / 6E<br>Avg: 40.0", "Finals": "14C / 7E<br>Avg: 46.7" } }, "2025-2026": { book: "Corinthians", totalQ: "65", avg: "49.80", acc: "64%", meets: { "District 1": "17C / 10E<br>Avg: 42.0", "District 2": "16C / 10E<br>Avg: 46.0", "District 3": "16C / 9E<br>Avg: 52.0", "Finals": "16C / 8E<br>Avg: 59.2" } }, "2026-2027": { book: "John", totalQ: "14", avg: "58.00", acc: "70%", meets: { "District 1": "14C / 6E<br>Avg: 58.0", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "Sheldon Dion", totalJumps: "393", correct: "277", errors: "116", accuracyDA: "70%", averageDB: "43.03", totalPoints: "5540", yearsQuizzing: "5", seasons: { "2021-2022": { book: "Romans", totalQ: "39", avg: "36.17", acc: "81%", meets: { "District 1": "10C / 2E<br>Avg: 31.0", "District 2": "10C / 2E<br>Avg: 34.0", "District 3": "10C / 2E<br>Avg: 37.0", "Finals": "9C / 3E<br>Avg: 42.7" } }, "2022-2023": { book: "Acts", totalQ: "82", avg: "59.65", acc: "87%", meets: { "District 1": "21C / 3E<br>Avg: 52.0", "District 2": "20C / 3E<br>Avg: 56.0", "District 3": "21C / 3E<br>Avg: 61.0", "Finals": "20C / 3E<br>Avg: 69.6" } }, "2023-2024": { book: "GEPC", totalQ: "57", avg: "45.53", acc: "70%", meets: { "District 1": "15C / 6E<br>Avg: 39.0", "District 2": "14C / 6E<br>Avg: 43.0", "District 3": "14C / 6E<br>Avg: 47.0", "Finals": "14C / 6E<br>Avg: 53.1" } }, "2024-2025": { book: "Luke", totalQ: "51", avg: "38.43", acc: "61%", meets: { "District 1": "13C / 8E<br>Avg: 33.0", "District 2": "13C / 8E<br>Avg: 36.0", "District 3": "13C / 8E<br>Avg: 40.0", "Finals": "12C / 8E<br>Avg: 44.7" } }, "2025-2026": { book: "Corinthians", totalQ: "48", avg: "35.36", acc: "56%", meets: { "District 1": "12C / 9E<br>Avg: 30.0", "District 2": "12C / 10E<br>Avg: 33.0", "District 3": "12C / 9E<br>Avg: 37.0", "Finals": "12C / 9E<br>Avg: 41.4" } } } },
+            { name: "Tal Jones", totalJumps: "444", correct: "248", errors: "196", accuracyDA: "56%", averageDB: "34.54", totalPoints: "4960", yearsQuizzing: "6", seasons: { "2021-2022": { book: "Romans", totalQ: "36", avg: "27.14", acc: "49%", meets: { "District 1": "9C / 9E<br>Avg: 23.0", "District 2": "9C / 9E<br>Avg: 25.0", "District 3": "9C / 9E<br>Avg: 28.0", "Finals": "9C / 10E<br>Avg: 32.6" } }, "2022-2023": { book: "Acts", totalQ: "49", avg: "31.68", acc: "52%", meets: { "District 1": "13C / 12E<br>Avg: 27.0", "District 2": "12C / 12E<br>Avg: 30.0", "District 3": "12C / 12E<br>Avg: 33.0", "Finals": "12C / 11E<br>Avg: 36.7" } }, "2023-2024": { book: "GEPC", totalQ: "62", avg: "47.03", acc: "65%", meets: { "District 1": "16C / 9E<br>Avg: 40.0", "District 2": "15C / 9E<br>Avg: 44.0", "District 3": "16C / 8E<br>Avg: 49.0", "Finals": "15C / 8E<br>Avg: 55.1" } }, "2024-2025": { book: "Luke", totalQ: "31", avg: "25.33", acc: "53%", meets: { "District 1": "8C / 7E<br>Avg: 21.0", "District 2": "8C / 7E<br>Avg: 24.0", "District 3": "8C / 7E<br>Avg: 27.0", "Finals": "7C / 7E<br>Avg: 29.3" } }, "2025-2026": { book: "Corinthians", totalQ: "63", avg: "48.10", acc: "59%", meets: { "District 1": "16C / 11E<br>Avg: 40.0", "District 2": "16C / 11E<br>Avg: 45.0", "District 3": "16C / 11E<br>Avg: 50.0", "Finals": "15C / 11E<br>Avg: 57.4" } }, "2026-2027": { book: "John", totalQ: "7", avg: "28.00", acc: "50%", meets: { "District 1": "7C / 7E<br>Avg: 28.0", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } },
+            { name: "William Treder", totalJumps: "472", correct: "359", errors: "113", accuracyDA: "76%", averageDB: "65.47", totalPoints: "7180", yearsQuizzing: "5", seasons: { "2017-2018": { book: "Corinthians", totalQ: "92", avg: "73.10", acc: "84%", meets: { "District 1": "23C / 4E<br>Avg: 65.0", "District 2": "23C / 4E<br>Avg: 70.0", "District 3": "23C / 4E<br>Avg: 76.0", "Finals": "23C / 5E<br>Avg: 81.4" } }, "2018-2019": { book: "John", totalQ: "92", avg: "61.11", acc: "74%", meets: { "District 1": "23C / 8E<br>Avg: 52.0", "District 2": "23C / 8E<br>Avg: 58.0", "District 3": "23C / 8E<br>Avg: 64.0", "Finals": "23C / 8E<br>Avg: 70.5" } }, "2019-2020": { book: "Hebrews", totalQ: "39", avg: "53.99", acc: "67%", meets: { "District 1": "10C / 5E<br>Avg: 48.0", "District 2": "10C / 5E<br>Avg: 51.0", "District 3": "10C / 5E<br>Avg: 56.0", "Finals": "9C / 4E<br>Avg: 61.0" } }, "2021-2022": { book: "Romans", totalQ: "59", avg: "67.22", acc: "73%", meets: { "District 1": "15C / 5E<br>Avg: 58.0", "District 2": "15C / 5E<br>Avg: 64.0", "District 3": "15C / 6E<br>Avg: 70.0", "Finals": "14C / 5E<br>Avg: 76.9" } }, "2022-2023": { book: "Acts", totalQ: "77", avg: "71.93", acc: "78%", meets: { "District 1": "20C / 6E<br>Avg: 62.0", "District 2": "19C / 6E<br>Avg: 68.0", "District 3": "19C / 5E<br>Avg: 74.0", "Finals": "19C / 5E<br>Avg: 83.7" } } } },
+            { name: "Yosias Negussie", totalJumps: "400", correct: "230", errors: "170", accuracyDA: "58%", averageDB: "33.60", totalPoints: "4600", yearsQuizzing: "6", seasons: { "2021-2022": { book: "Romans", totalQ: "47", avg: "30.83", acc: "53%", meets: { "District 1": "12C / 10E<br>Avg: 25.0", "District 2": "12C / 11E<br>Avg: 28.0", "District 3": "12C / 11E<br>Avg: 32.0", "Finals": "11C / 11E<br>Avg: 38.3" } }, "2022-2023": { book: "Acts", totalQ: "16", avg: "9.58", acc: "38%", meets: { "District 1": "4C / 6E<br>Avg: 8.0", "District 2": "4C / 7E<br>Avg: 9.0", "District 3": "4C / 6E<br>Avg: 10.0", "Finals": "4C / 7E<br>Avg: 11.3" } }, "2023-2024": { book: "GEPC", totalQ: "43", avg: "30.43", acc: "57%", meets: { "District 1": "11C / 8E<br>Avg: 25.0", "District 2": "11C / 8E<br>Avg: 28.0", "District 3": "11C / 8E<br>Avg: 32.0", "Finals": "10C / 9E<br>Avg: 36.7" } }, "2024-2025": { book: "Luke", totalQ: "61", avg: "49.93", acc: "69%", meets: { "District 1": "16C / 7E<br>Avg: 40.0", "District 2": "15C / 7E<br>Avg: 45.0", "District 3": "15C / 7E<br>Avg: 52.0", "Finals": "15C / 6E<br>Avg: 62.7" } }, "2025-2026": { book: "Corinthians", totalQ: "49", avg: "39.18", acc: "60%", meets: { "District 1": "13C / 8E<br>Avg: 32.0", "District 2": "12C / 8E<br>Avg: 36.0", "District 3": "12C / 8E<br>Avg: 41.0", "Finals": "12C / 8E<br>Avg: 47.7" } }, "2026-2027": { book: "John", totalQ: "14", avg: "41.67", acc: "56%", meets: { "District 1": "14C / 11E<br>Avg: 41.7", "District 2": "— / —<br>Avg: —", "District 3": "— / —<br>Avg: —", "Finals": "— / —<br>Avg: —" } } } }
+        ];
+
+        let currentQuizzer = null;
+        let avatarsData = JSON.parse(localStorage.getItem('quizzers_avatars') || '{}');
+        let currentLeaderboardSubtab = 'average';
+
+        function getAvatarColor(name) {
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const colors = ['#007aff', '#34c759', '#ff9500', '#af52de', '#ff2d55', '#5856d6', '#5ac8fa', '#ffcc00'];
+            return colors[Math.abs(hash) % colors.length];
+        }
+
+        function initApp() {
+            renderQuizzersList();
+            renderLeaderboard();
+            setupScrollHandler();
+        }
+
+        function renderQuizzersList(filter = '') {
+            const listEl = document.getElementById('quizzersList');
+            listEl.innerHTML = '';
+
+            const filtered = QUIZZERS_DATA.filter(q => q.name.toLowerCase().includes(filter.toLowerCase()));
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--secondary-text);">No quizzers found</div>`;
+                return;
+            }
+
+            filtered.forEach(q => {
+                const initial = q.name.charAt(0);
+                const color = getAvatarColor(q.name);
+                const customImg = avatarsData[q.name];
+
+                const cell = document.createElement('div');
+                cell.className = 'ios-cell';
+                cell.onclick = () => openProfile(q.name);
+
+                cell.innerHTML = `
+                    <div class="avatar" style="background-color: ${color};" onclick="event.stopPropagation(); promptUpload('${q.name}')">
+                        ${customImg ? `<img src="${customImg}" alt="${q.name}">` : initial}
+                    </div>
+                    <div class="quizzer-info">
+                        <div class="quizzer-name">${q.name}</div>
+                        <div class="years-pill">${q.yearsQuizzing} yrs quizzing</div>
+                    </div>
+                    <div class="chevron">›</div>
+                `;
+                listEl.appendChild(cell);
+            });
+        }
+
+        function switchLeaderboardSubtab(subtab) {
+            currentLeaderboardSubtab = subtab;
+            document.querySelectorAll('.subtab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            const listEl = document.getElementById('leaderboardList');
+            listEl.innerHTML = '';
+
+            let sorted = [...QUIZZERS_DATA];
+
+            if (currentLeaderboardSubtab === 'average') {
+                sorted.sort((a, b) => parseFloat(b.averageDB) - parseFloat(a.averageDB));
+            } else if (currentLeaderboardSubtab === 'correct') {
+                sorted.sort((a, b) => parseInt(b.correct) - parseInt(a.correct));
+            } else if (currentLeaderboardSubtab === 'errors') {
+                sorted.sort((a, b) => parseInt(a.errors) - parseInt(b.errors)); // Lowest first
+            } else if (currentLeaderboardSubtab === 'accuracy') {
+                sorted.sort((a, b) => parseInt(b.accuracyDA) - parseInt(a.accuracyDA));
+            }
+
+            sorted.forEach((q, index) => {
+                const rank = index + 1;
+                const initial = q.name.charAt(0);
+                const color = getAvatarColor(q.name);
+                const customImg = avatarsData[q.name];
+                const rankClass = rank <= 3 ? `top-${rank}` : '';
+
+                let metricVal = '';
+                let metricSub = '';
+
+                if (currentLeaderboardSubtab === 'average') {
+                    metricVal = q.averageDB;
+                    metricSub = 'avg';
+                } else if (currentLeaderboardSubtab === 'correct') {
+                    metricVal = q.correct;
+                    metricSub = 'correct';
+                } else if (currentLeaderboardSubtab === 'errors') {
+                    metricVal = q.errors;
+                    metricSub = 'errors';
+                } else if (currentLeaderboardSubtab === 'accuracy') {
+                    metricVal = q.accuracyDA;
+                    metricSub = 'acc';
+                }
+
+                const cell = document.createElement('div');
+                cell.className = 'ios-cell';
+                cell.onclick = () => openProfile(q.name);
+
+                cell.innerHTML = `
+                    <div class="rank-badge ${rankClass}">#${rank}</div>
+                    <div class="avatar" style="background-color: ${color};">
+                        ${customImg ? `<img src="${customImg}" alt="${q.name}">` : initial}
+                    </div>
+                    <div class="quizzer-info" style="margin-left: 12px;">
+                        <div class="quizzer-name">${q.name}</div>
+                        <div class="years-pill">${q.yearsQuizzing} yrs quizzing</div>
+                    </div>
+                    <div class="cell-metric">
+                        ${metricVal} <span class="cell-metric-sub">${metricSub}</span>
+                    </div>
+                    <div class="chevron">›</div>
+                `;
+                listEl.appendChild(cell);
+            });
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.segment-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('quizzersView').classList.remove('active');
+            document.getElementById('leaderboardView').classList.remove('active');
+            document.getElementById('ytdView').classList.remove('active');
+            document.getElementById('subtabContainer').style.display = 'none';
+
+            if (tab === 'quizzers') {
+                document.getElementById('quizzersView').classList.add('active');
+                document.getElementById('headerTitle').innerText = 'Quizzers';
+                document.getElementById('searchContainer').style.display = 'block';
+            } else if (tab === 'leaderboard') {
+                document.getElementById('leaderboardView').classList.add('active');
+                document.getElementById('subtabContainer').style.display = 'flex';
+                document.getElementById('headerTitle').innerText = 'Leaderboard';
+                document.getElementById('searchContainer').style.display = 'none';
+                renderLeaderboard();
+            } else if (tab === 'ytd') {
+                document.getElementById('ytdView').classList.add('active');
+                document.getElementById('headerTitle').innerText = 'YTD Standings';
+                document.getElementById('searchContainer').style.display = 'none';
+            }
+        }
+
+        function openProfile(name) {
+            currentQuizzer = QUIZZERS_DATA.find(q => q.name === name);
+            if (!currentQuizzer) return;
+
+            document.getElementById('quizzersView').classList.remove('active');
+            document.getElementById('leaderboardView').classList.remove('active');
+            document.getElementById('ytdView').classList.remove('active');
+            document.getElementById('profileView').classList.add('active');
+            document.getElementById('tabContainer').style.display = 'none';
+            document.getElementById('subtabContainer').style.display = 'none';
+            document.getElementById('searchContainer').style.display = 'none';
+
+            document.getElementById('headerLeft').innerHTML = `<button class="back-btn" onclick="goBack()">‹ Back</button>`;
+            document.getElementById('headerTitle').innerText = currentQuizzer.name;
+
+            const avatarEl = document.getElementById('profileAvatar');
+            avatarEl.style.backgroundColor = getAvatarColor(currentQuizzer.name);
+            const customImg = avatarsData[currentQuizzer.name];
+            avatarEl.innerHTML = customImg ? `<img src="${customImg}">` : currentQuizzer.name.charAt(0);
+
+            document.getElementById('profileName').innerText = currentQuizzer.name;
+            document.getElementById('profileYears').innerText = `${currentQuizzer.yearsQuizzing} Years Quizzing`;
+
+            const gridEl = document.getElementById('profileStatsGrid');
+            gridEl.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Total Jumps</div>
+                    <div class="stat-value">${currentQuizzer.totalJumps}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Correct</div>
+                    <div class="stat-value">${currentQuizzer.correct}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Errors</div>
+                    <div class="stat-value">${currentQuizzer.errors}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Accuracy</div>
+                    <div class="stat-value">${currentQuizzer.accuracyDA}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Average</div>
+                    <div class="stat-value">${currentQuizzer.averageDB}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Points</div>
+                    <div class="stat-value">${currentQuizzer.totalPoints}</div>
+                </div>
+            `;
+
+            const seasonsEl = document.getElementById('seasonsList');
+            seasonsEl.innerHTML = '';
+
+            const seasons = currentQuizzer.seasons || {};
+            const seasonKeys = Object.keys(seasons).sort().reverse();
+
+            seasonKeys.forEach((yearRange, idx) => {
+                const sData = seasons[yearRange];
+                const card = document.createElement('div');
+                card.className = `season-accordion ${idx === 0 ? 'open' : ''}`;
+
+                card.innerHTML = `
+                    <div class="season-header" onclick="toggleSeason(this)">
+                        <div class="season-title">${sData.book} ${yearRange}</div>
+                        <div class="season-meta">
+                            <span>Avg: ${sData.avg}</span>
+                            <span>⌄</span>
+                        </div>
+                    </div>
+                    <div class="season-content">
+                        <div class="season-summary-row">
+                            <span>Questions: <strong>${sData.totalQ}</strong></span>
+                            <span>Accuracy: <strong>${sData.acc}</strong></span>
+                            <span>Season Avg: <strong>${sData.avg}</strong></span>
+                        </div>
+                        <div class="meets-grid">
+                            <div class="meet-card">
+                                <div class="meet-title">District 1</div>
+                                <div class="meet-stats">${sData.meets["District 1"] || "—"}</div>
+                            </div>
+                            <div class="meet-card">
+                                <div class="meet-title">District 2</div>
+                                <div class="meet-stats">${sData.meets["District 2"] || "—"}</div>
+                            </div>
+                            <div class="meet-card">
+                                <div class="meet-title">District 3</div>
+                                <div class="meet-stats">${sData.meets["District 3"] || "—"}</div>
+                            </div>
+                            <div class="meet-card">
+                                <div class="meet-title">Finals</div>
+                                <div class="meet-stats">${sData.meets["Finals"] || "—"}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                seasonsEl.appendChild(card);
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleSeason(headerEl) {
+            const accordion = headerEl.parentElement;
+            accordion.classList.toggle('open');
+        }
+
+        function goBack() {
+            document.getElementById('profileView').classList.remove('active');
+            document.getElementById('tabContainer').style.display = 'flex';
+            
+            const activeSegment = document.querySelector('.segment-btn.active').innerText.toLowerCase();
+            if (activeSegment.includes('leaderboard')) {
+                document.getElementById('leaderboardView').classList.add('active');
+                document.getElementById('subtabContainer').style.display = 'flex';
+                document.getElementById('headerTitle').innerText = 'Leaderboard';
+            } else if (activeSegment.includes('ytd')) {
+                document.getElementById('ytdView').classList.add('active');
+                document.getElementById('headerTitle').innerText = 'YTD Standings';
+            } else {
+                document.getElementById('quizzersView').classList.add('active');
+                document.getElementById('searchContainer').style.display = 'block';
+                document.getElementById('headerTitle').innerText = 'Quizzers';
+            }
+
+            document.getElementById('headerLeft').innerHTML = '';
+            currentQuizzer = null;
+        }
+
+        function filterQuizzers() {
+            const query = document.getElementById('searchInput').value;
+            renderQuizzersList(query);
+        }
+
+        let lastScrollTop = 0;
+        function setupScrollHandler() {
+            window.addEventListener('scroll', () => {
+                const st = window.pageYOffset || document.documentElement.scrollTop;
+                const searchContainer = document.getElementById('searchContainer');
+                if (st > lastScrollTop && st > 60) {
+                    searchContainer.classList.add('hidden');
+                } else {
+                    searchContainer.classList.remove('hidden');
+                }
+                lastScrollTop = st <= 0 ? 0 : st;
+            }, { passive: true });
+        }
+
+        let activeAvatarName = null;
+        let cropImgElem = document.getElementById('cropImage');
+        let imgX = 0, imgY = 0, imgScale = 1;
+        let isDragging = false, startX = 0, startY = 0;
+
+        function promptUpload(name) {
+            activeAvatarName = name;
+            document.getElementById('fileInput').click();
+        }
+
+        function triggerPhotoUpload() {
+            if (currentQuizzer) {
+                activeAvatarName = currentQuizzer.name;
+                document.getElementById('fileInput').click();
+            }
+        }
+
+        function handleFileSelected(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                cropImgElem.src = e.target.result;
+                cropImgElem.onload = function() {
+                    imgScale = 1;
+                    document.getElementById('zoomSlider').value = 1;
+                    const container = document.getElementById('cropContainer');
+                    imgX = (container.clientWidth - cropImgElem.naturalWidth) / 2;
+                    imgY = (container.clientHeight - cropImgElem.naturalHeight) / 2;
+                    updateTransform();
+                    
+                    document.getElementById('removePhotoBtn').style.display = avatarsData[activeAvatarName] ? 'block' : 'none';
+                    document.getElementById('cropModal').style.display = 'flex';
+                }
+            }
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function updateTransform() {
+            cropImgElem.style.transform = `translate(${imgX}px, ${imgY}px) scale(${imgScale})`;
+        }
+
+        function adjustZoom(val) {
+            imgScale = parseFloat(val);
+            updateTransform();
+        }
+
+        function startDrag(e) {
+            isDragging = true;
+            startX = (e.clientX || e.touches[0].clientX) - imgX;
+            startY = (e.clientY || e.touches[0].clientY) - imgY;
+
+            const moveHandler = (moveEvent) => {
+                if (!isDragging) return;
+                imgX = (moveEvent.clientX || moveEvent.touches[0].clientX) - startX;
+                imgY = (moveEvent.clientY || moveEvent.touches[0].clientY) - startY;
+                updateTransform();
+            };
+
+            const endHandler = () => {
+                isDragging = false;
+                window.removeEventListener('mousemove', moveHandler);
+                window.removeEventListener('mouseup', endHandler);
+                window.removeEventListener('touchmove', moveHandler);
+                window.removeEventListener('touchend', endHandler);
+            };
+
+            window.addEventListener('mousemove', moveHandler);
+            window.addEventListener('mouseup', endHandler);
+            window.addEventListener('touchmove', moveHandler);
+            window.addEventListener('touchend', endHandler);
+        }
+
+        function saveCroppedPhoto() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 300;
+            canvas.height = 300;
+            const ctx = canvas.getContext('2d');
+
+            const containerSize = 220;
+            const scaleFactor = 300 / containerSize;
+
+            ctx.clearRect(0, 0, 300, 300);
+            ctx.beginPath();
+            ctx.arc(150, 150, 150, 0, Math.PI * 2);
+            ctx.clip();
+
+            ctx.drawImage(
+                cropImgElem,
+                imgX * scaleFactor,
+                imgY * scaleFactor,
+                cropImgElem.naturalWidth * imgScale * scaleFactor,
+                cropImgElem.naturalHeight * imgScale * scaleFactor
+            );
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            avatarsData[activeAvatarName] = dataUrl;
+            localStorage.setItem('quizzers_avatars', JSON.stringify(avatarsData));
+
+            closeModal();
+            renderQuizzersList();
+            renderLeaderboard();
+            if (currentQuizzer && currentQuizzer.name === activeAvatarName) {
+                openProfile(currentQuizzer.name);
+            }
+        }
+
+        function removeCustomPhoto() {
+            if (activeAvatarName && avatarsData[activeAvatarName]) {
+                delete avatarsData[activeAvatarName];
+                localStorage.setItem('quizzers_avatars', JSON.stringify(avatarsData));
+            }
+            closeModal();
+            renderQuizzersList();
+            renderLeaderboard();
+            if (currentQuizzer && currentQuizzer.name === activeAvatarName) {
+                openProfile(currentQuizzer.name);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('cropModal').style.display = 'none';
+            activeAvatarName = null;
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
